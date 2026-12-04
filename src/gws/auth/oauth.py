@@ -213,10 +213,19 @@ class LocalAuthProvider:
 
         key = self.config.get_encryption_key()
         # An account's own client (from import-credentials --account) wins over the shared one.
-        client_config = (
-            self._account_name
-            and load_encrypted(self.config.get_account_dir(self._account_name) / "client_secret.json", key)
-        ) or load_encrypted(self.CREDENTIALS_PATH, key)
+        name = self._account_name
+        own = self.config.get_account_dir(name) / "client_secret.json" if name else None
+        if own and (own.exists() or own.with_name(own.name + ".enc").exists()):
+            client_config = load_encrypted(own, key)
+            # No fallback to the shared client: a Personal-mode account would fail vaguely.
+            if not client_config:
+                raise AuthError(
+                    f"Cannot read the OAuth client of account '{name}'",
+                    "Re-import it with: gws-cli auth import-credentials <path> "
+                    f"--account {name}",
+                )
+        else:
+            client_config = load_encrypted(self.CREDENTIALS_PATH, key)
         if not client_config:
             raise AuthError(
                 "Credentials file not found",

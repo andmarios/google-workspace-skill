@@ -15,7 +15,7 @@ from gws.auth.oauth import LocalAuthProvider
 from gws.cli import app
 from gws.config import Config
 from gws.crypto import load_encrypted
-from gws.exceptions import ExitCode
+from gws.exceptions import AuthError, ExitCode
 
 runner = CliRunner()
 
@@ -90,3 +90,14 @@ def test_unknown_account_is_rejected_and_shared_client_kept(isolated_config) -> 
     assert result.exit_code == ExitCode.NOT_FOUND
     key = Config.load().get_encryption_key()
     assert load_encrypted(LocalAuthProvider.CREDENTIALS_PATH, key) == SHARED
+
+
+def test_unreadable_account_client_fails_instead_of_using_shared(isolated_config) -> None:
+    """Falling back to the shared client would fail later with a vague Google error."""
+    assert _import(isolated_config, "shared").exit_code == 0
+    assert _import(isolated_config, "own", "--account", "personal").exit_code == 0
+    own = isolated_config / "accounts" / "personal" / "client_secret.json.enc"
+    own.write_bytes(b"not fernet")
+
+    with pytest.raises(AuthError, match="personal"):
+        _client_id_used_by("personal")
