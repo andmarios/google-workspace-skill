@@ -212,7 +212,11 @@ class LocalAuthProvider:
         import sys
 
         key = self.config.get_encryption_key()
-        client_config = load_encrypted(self.CREDENTIALS_PATH, key)
+        # An account's own client (from import-credentials --account) wins over the shared one.
+        client_config = (
+            self._account_name
+            and load_encrypted(self.config.get_account_dir(self._account_name) / "client_secret.json", key)
+        ) or load_encrypted(self.CREDENTIALS_PATH, key)
         if not client_config:
             raise AuthError(
                 "Credentials file not found",
