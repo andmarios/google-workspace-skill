@@ -126,6 +126,7 @@ Secret files (tokens, credentials) are encrypted using Fernet symmetric encrypti
 
 CLI commands for managing encrypted credentials:
 - `gws-cli auth import-credentials <path>` - Import and encrypt `client_secret.json` from Google Cloud Console
+- `gws-cli auth import-credentials <path> --account <name>` - Same, for one account only (`accounts/<name>/client_secret.json`, preferred over the shared client at login)
 
 ### Multi-Account Storage
 
@@ -138,6 +139,7 @@ When multi-account mode is active, per-account data is stored under `accounts/`:
 ├── gws_config.json                 # Global config + accounts registry
 └── accounts/
     ├── work/
+    │   ├── client_secret.json      # Account-only OAuth client (optional, overrides shared)
     │   ├── token.json              # Account-specific token
     │   └── config.json             # Per-account overrides (optional)
     └── personal/

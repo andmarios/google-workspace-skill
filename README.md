@@ -217,6 +217,7 @@ All credentials and configuration are stored in `~/.config/gws-cli/`:
 | File | Purpose |
 |------|---------|
 | `client_secret.json` | OAuth client credentials (you provide, shared across accounts) |
+| `accounts/<name>/client_secret.json` | Client for one account only, overrides the shared one (optional; `auth import-credentials <path> --account <name>`) |
 | `token.json` | Access token (legacy single-account mode) |
 | `gws_config.json` | Service, security settings, and accounts registry |
 | `accounts/<name>/token.json` | Per-account access token |

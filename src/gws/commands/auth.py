@@ -341,7 +341,18 @@ def auth_import_credentials(
 
     config = Config.load()
     key = config.get_encryption_key()
-    dest = LocalAuthProvider.CREDENTIALS_PATH
+    if account:
+        # Per-account client, e.g. a Personal-audience one that only its creator can use.
+        if not config.accounts or account not in config.accounts.entries:
+            output_error(
+                error_code="NOT_FOUND",
+                operation="auth.import-credentials",
+                message=f"Account '{account}' not found.",
+            )
+            raise typer.Exit(ExitCode.NOT_FOUND)
+        dest = config._make_account_dir(account) / "client_secret.json"
+    else:
+        dest = LocalAuthProvider.CREDENTIALS_PATH
     save_encrypted(dest, client_config, key)
 
     output_success(

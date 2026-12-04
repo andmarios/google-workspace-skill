@@ -348,7 +348,7 @@ Credentials stored in `~/.config/gws-cli/` (`client_secret.json`, `token.json`, 
 
 `gws-cli auth` (with no subcommand) logs in using the configured **mode**:
 
-- **local** (default) — direct OAuth with your own `client_secret.json` via a browser loopback flow.
+- **local** (default) — direct OAuth with your own `client_secret.json` via a browser loopback flow. One client is shared by all accounts; an account that needs its own (e.g. a Gmail account next to Workspace accounts on an Internal client) gets one with `uvx gws-cli auth import-credentials <path> --account <name>`.
 - **server** — delegates auth to an `oauth-token-relay` server (no local OAuth client needed).
 
 `auth status` reports the active mode, and `account list` shows the mode per account. Switch with:
